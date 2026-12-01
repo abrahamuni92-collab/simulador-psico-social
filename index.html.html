@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Parciales - Psicología Social (Unidades 1 a 9)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f1f8;
+      color: #1e1b2e;
+    }
+    /* Custom scrollbar suave */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ede9fe;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #8b5cf6;
+      border-radius: 9999px;
+    }
+    .form-card {
+      background: #ffffff;
+      border: 1px solid #e2e0ec;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(30, 27, 46, 0.05);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .form-card:focus-within {
+      border-color: #673ab7;
+      box-shadow: 0 4px 12px rgba(103, 58, 183, 0.08);
+    }
+    .option-row {
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .option-row:hover:not(.locked) {
+      background-color: #f8f6fc;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      .form-card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- Barra Superior Institucional (Estilo Campus Virtual / Google Forms) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-indigo-100 shadow-sm no-print">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-[#673ab7] text-white flex items-center justify-center font-bold shadow-sm">
+          PS
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+            Cátedra de Psicología Social
+          </h1>
+          <p class="text-xs text-slate-500">Simulador Oficial de Parciales • Unidades 1 a 9</p>
+        </div>
+      </div>
+
+      <!-- Controles rápidos -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Temporizador opcional -->
+        <button
+          id="timerToggleBtn"
+          type="button"
+          onclick="toggleTimer()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition"
+          title="Activar o pausar temporizador de 45 minutos"
+        >
+          <svg class="w-4 h-4 text-[#673ab7]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"></path>
+          </svg>
+          <span id="timerDisplay">Cronómetro: OFF</span>
+        </button>
+
+        <!-- Progreso de respuestas -->
+        <div class="hidden sm:flex items-center gap-2 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100">
+          <span class="text-xs font-medium text-indigo-900">Respondidas:</span>
+          <span id="progressCount" class="text-xs font-bold text-[#673ab7]">0 / 0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="max-w-4xl mx-auto px-4 pt-6 space-y-5">
+
+    <!-- Tarjeta Cabecera del Examen (Estilo Google Forms) -->
+    <section class="form-card overflow-hidden">
+      <div class="h-3 bg-gradient-to-r from-[#512da8] via-[#673ab7] to-[#7e57c2]"></div>
+      <div class="p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-[#512da8] mb-2">
+              Evaluación Universitaria • Modalidad Autoevaluación
+            </span>
+            <h2 id="examTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Simulacro Integrador Completo (Unidades 1 a 9)
+            </h2>
+            <p id="examSubtitle" class="text-sm text-slate-600 mt-1">
+              Basado en los apuntes de cátedra y modelos reales de 1°, 2° y 3° Parcial. Leé atentamente las consignas (¡cuidado con las preguntas negativas!).
+            </p>
+          </div>
+          <div class="shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-right">
+            <div class="text-xs text-slate-500 font-medium">Puntaje Total</div>
+            <div class="text-xl font-extrabold text-[#673ab7]">100 puntos</div>
+          </div>
+        </div>
+
+        <!-- Selector de Modalidad de Parcial + Mezclar -->
+        <div class="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-3 items-end no-print">
+          <div class="md:col-span-8">
+            <label for="examModeSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              Seleccionar instancia de examen a rendir:
+            </label>
+            <select
+              id="examModeSelect"
+              onchange="changeExamMode()"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#673ab7] focus:border-[#673ab7]"
+            >
+              <option value="integrador">Simulacro Integrador Completo (Unidades 1 a 9 — 20 preguntas / 100 pts)</option>
+              <option value="parcial1">1° Parcial (Unidades 1 a 3: Ciencia, Psicología Social y Organizaciones — 20 preguntas / 100 pts)</option>
+              <option value="parcial2">2° Parcial (Unidades 4 a 6: Grupos, Motivación y Actitudes — 20 preguntas / 100 pts)</option>
+              <option value="parcial3">3° Parcial (Unidades 7 a 9: Actitud Laboral, Socialización y Org. — 20 preguntas / 100 pts)</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-4 flex gap-2">
+            <button
+              type="button"
+              onclick="shuffleAndReset()"
+              class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-purple-200 bg-purple-50 text-[#512da8] text-sm font-semibold hover:bg-purple-100 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Mezclar preguntas
+            </button>
+          </div>
+        </div>
+
+        <!-- Aviso de reglas tipo Google Forms -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 bg-slate-50 px-3.5 py-2.5 rounded-lg border border-slate-200/70">
+          <div class="flex items-center gap-2">
+            <span class="text-red-600 font-bold text-sm">*</span>
+            <span>Cada pregunta vale <strong>5 puntos</strong>. En selección múltiple (casillas cuadradas), debés marcar todas las correctas para obtener el puntaje completo (se calcula puntaje proporcional si acertás parcialmente).</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel de Resultados (Oculto hasta enviar) -->
+    <section id="resultsBanner" class="hidden form-card overflow-hidden border-2 border-[#673ab7]">
+      <div class="bg-[#673ab7] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold">Resultado de tu Evaluación</h3>
+          <p id="resultModeLabel" class="text-xs text-purple-100">Simulacro Integrador</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-white/15 backdrop-blur px-4 py-1.5 rounded-lg text-center">
+            <span class="block text-[11px] uppercase tracking-wider text-purple-100">Calificación</span>
+            <span id="finalScoreText" class="text-2xl font-extrabold">0 / 100</span>
+          </div>
+          <div class="bg-white text-[#512da8] px-3.5 py-1.5 rounded-lg text-center font-extrabold">
+            <span class="block text-[11px] uppercase tracking-wider text-slate-500">Porcentaje</span>
+            <span id="finalPercentText" class="text-xl">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <div id="gradeStatusBadge" class="p-3.5 rounded-lg border text-sm font-medium"></div>
+
+        <!-- Métricas desglosadas -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+            <div id="statCorrect" class="text-xl font-extrabold text-emerald-700">0</div>
+            <div class="text-xs font-medium text-emerald-800">Correctas</div>
+          </div>
+          <div class="p-3 rounded-lg bg-amber-50 border border-amber-200">
+            <div id="statPartial" class="text-xl font-extrabold text-amber-700">0</div>
+            <div class="text-xs font-medium text-amber-800">Parciales / Desarrollo</div>
+          </div>
+          <div class="p-3 rounded-lg bg-rose-50 border border-rose-200">
+            <div id="statWrong" class="text-xl font-extrabold text-rose-700">0</div>
+            <div class="text-xs font-medium text-rose-800">Incorrectas</div>
+          </div>
+          <div class="p-3 rounded-lg bg-indigo-50 border border-indigo-200">
+            <div id="statTime" class="text-xl font-extrabold text-indigo-700">--:--</div>
+            <div class="text-xs font-medium text-indigo-800">Tiempo empleado</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2 no-print">
+          <button
+            type="button"
+            onclick="resetCurrentExam()"
+            class="px-4 py-2 rounded-lg bg-[#673ab7] text-white text-sm font-semibold hover:bg-[#512da8] transition shadow-sm"
+          >
+            Volver a intentar este examen
+          </button>
+          <button
+            type="button"
+            onclick="shuffleAndReset()"
+            class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition"
+          >
+            Nuevo intento con preguntas mezcladas
+          </button>
+          <button
+            type="button"
+            onclick="window.print()"
+            class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition ml-auto"
+          >
+            Imprimir / Guardar PDF
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contenedor dinámico de preguntas -->
+    <form id="examForm" class="space-y-4" onsubmit="event.preventDefault(); gradeExam();">
+      <div id="questionsContainer" class="space-y-4"></div>
+
+      <!-- Barra de envío inferior -->
+      <div id="submitSection" class="form-card p-5 flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
+        <div class="text-xs sm:text-sm text-slate-600">
+          Revisá que hayas respondido todas las preguntas antes de enviar. <br class="hidden sm:inline" />
+          <span class="text-slate-400">Al finalizar verás la corrección detallada pregunta por pregunta.</span>
+        </div>
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <button
+            type="button"
+            onclick="resetCurrentExam()"
+            class="px-4 py-2.5 rounded-lg text-sm font-semibold text-[#673ab7] hover:bg-purple-50 transition"
+          >
+            Borrar formulario
+          </button>
+          <button
+            type="submit"
+            class="flex-1 sm:flex-initial px-6 py-2.5 rounded-lg bg-[#673ab7] hover:bg-[#512da8] text-white text-sm font-bold shadow-md shadow-purple-200 transition"
+          >
+            Enviar y Corregir Examen
+          </button>
+        </div>
+      </div>
+    </form>
+
+  </main>
+
+  <!-- Modal de Confirmación Personalizado (Sin alert/confirm nativos) -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+        </div>
+        <div>
+          <h4 id="modalTitle" class="text-base font-bold text-slate-900">Atención</h4>
+          <p id="modalMessage" class="text-sm text-slate-600 mt-0.5">Tenés preguntas sin responder.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button
+          type="button"
+          onclick="closeModal()"
+          class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Seguir revisando
+        </button>
+        <button
+          type="button"
+          id="modalConfirmBtn"
+          class="px-4 py-2 rounded-lg bg-[#673ab7] text-white text-sm font-semibold hover:bg-[#512da8]"
+        >
+          Enviar de todos modos
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * BANCO DE PREGUNTAS DE PSICOLOGÍA SOCIAL (UNIDADES 1 A 9)
+     * Extraído íntegramente de los apuntes de cátedra y de los parciales reales 1, 2 y 3.
+     * Tipos:
+     *  - 'tf'       : Verdadero / Falso (1 opción correcta)
+     *  - 'single'   : Opción múltiple simple (radio, 1 opción correcta)
+     *  - 'multiple' : Varias respuestas correctas (checkboxes, incluye preguntas negativas)
+     *  - 'text'     : Desarrollo breve / ejemplo práctico con rúbrica de autocorrección
+     */
+    const QUESTION_BANK = [
+      // ==================== UNIDAD 1: CIENCIA ====================
+      {
+        id: 'u1_1',
+        unit: 'Unidad 1 • Ciencia',
+        partial: 1,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'Las Ciencias Sociales comparten una misma visión sobre su objeto de estudio que es el comportamiento humano, diferenciándose por su interpretación sobre los hechos.',
+        options: ['Verdadero', 'Falso'],
+        correct: [1],
+        explanation: '¡Trampa clásica del 1° Parcial! Es FALSO. Las Ciencias Sociales comparten el mismo objeto de estudio (el comportamiento humano), pero lo que las diferencia entre sí es el ENFOQUE y la PERSPECTIVA propia de cada disciplina (psicológica, sociológica, antropológica, etc.), no "su interpretación sobre los hechos".'
+      },
+      {
+        id: 'u1_2',
+        unit: 'Unidad 1 • Ciencia',
+        partial: 1,
+        points: 5,
+        type: 'multiple',
+        isNegative: false,
+        question: 'Marque las opciones correctas en referencia a la clasificación de las Ciencias Fácticas (seleccione todas las que correspondan):',
+        options: [
+          'Ciencias Empíricas',
+          'Ciencias Formales',
+          'Ciencias Naturales',
+          'Ciencias Psico-Sociales',
+          'Ciencias Sociales',
+          'Ciencias Contemporáneas',
+          'Ciencias Modernas',
+          'Ciencias Tecnológicas'
+        ],
+        correct: [2, 4],
+        explanation: 'Las ciencias se dividen en Formales (lógica, matemáticas, estadística) y Fácticas (hechos). A su vez, las Ciencias Fácticas se subdividen únicamente en dos ramas: Ciencias Naturales y Ciencias Sociales.'
+      },
+      {
+        id: 'u1_3',
+        unit: 'Unidad 1 • Ciencia',
+        partial: 1,
+        points: 5,
+        type: 'multiple',
+        isNegative: true,
+        question: 'Marque las características que NO correspondan al Pensamiento Científico:',
+        options: [
+          'Subjetivo',
+          'Libre',
+          'Empírico',
+          'Variable',
+          'Demostrable',
+          'Metódico',
+          'Dogmático',
+          'Objetivo'
+        ],
+        correct: [0, 1, 3, 6],
+        explanation: 'Cuidado con la consigna negativa ("NO correspondan"). El pensamiento científico ES empírico, demostrable, metódico y objetivo. Por lo tanto, NO es subjetivo, ni libre, ni variable, ni dogmático (lo dogmático es propio del pensamiento religioso).'
+      },
+      {
+        id: 'u1_4',
+        unit: 'Unidad 1 • Ciencia',
+        partial: 1,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'El pensamiento Filosófico se basa en la obtención de conocimientos objetivos y demostrables, desde la comprobación empírica.',
+        options: ['Verdadero', 'Falso'],
+        correct: [1],
+        explanation: 'FALSO. Esa definición corresponde al Pensamiento Científico. El pensamiento filosófico se basa en la razón humana, la reflexión lógica, el análisis y la crítica, sin utilizar instrumentos de medición ni experimentación empírica.'
+      },
+      {
+        id: 'u1_5',
+        unit: 'Unidad 1 • Ciencia',
+        partial: 1,
+        points: 5,
+        type: 'multiple',
+        isNegative: false,
+        question: 'Marque los 3 enfoques epistemológicos de las Ciencias Sociales:',
+        options: [
+          'Enfoque Científico',
+          'Enfoque Empírico',
+          'Enfoque Filosófico',
+          'Enfoque Naturalista',
+          'Enfoque Interpretativo',
+          'Enfoque Realista',
+          'Enfoque Crítico',
+          'Enfoque Profundo'
+        ],
+        correct: [3, 4, 6],
+        explanation: 'Los 3 enfoques epistemológicos de las Ciencias Sociales son: Enfoque Naturalista (cuantitativo, descriptivo, el QUÉ), Enfoque Interpretativo (cualitativo, analítico, el PORQUÉ) y Enfoque Crítico (cuestiona la producción de conocimiento al servicio del poder dominante).'
+      },
+      {
+        id: 'u1_6',
+        unit: 'Unidad 1 • Ciencia',
+        partial: 1,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'Enfoque Interpretativo: es el proceso de conocimiento de los objetivos constitutivos de la realidad, con el fin de describirla, explicarla y comprenderla a un nivel cada vez más preciso.',
+        options: ['Verdadero', 'Falso'],
+        correct: [1],
+        explanation: 'FALSO (pregunta real del 1° parcial). El enfoque interpretativo surge como crítica al naturalista, buscando comprender las motivaciones profundas y subjetivas que dan sentido al comportamiento (el porqué), más allá de la descripción superficial.'
+      },
+      {
+        id: 'u1_7',
+        unit: 'Unidad 1 • Ciencia',
+        partial: 1,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: '¿Qué corriente filosófica del origen de la ciencia sostiene que "primero está la materia y después el pensamiento, y no se puede estudiar aquello que no se observa"?',
+        options: [
+          'Positivismo científico',
+          'Materialismo filosófico',
+          'Enfoque interpretativo',
+          'Pensamiento dogmático'
+        ],
+        correct: [1],
+        explanation: 'La ciencia surge de dos corrientes: el Materialismo filosófico (primero está la materia y luego el pensamiento; solo se estudia lo observable) y el Positivismo científico (exige experiencia directa y pasos verificables para considerar algo verdad).'
+      },
+
+      // ==================== UNIDAD 2: PSICOLOGÍA SOCIAL ====================
+      {
+        id: 'u2_1',
+        unit: 'Unidad 2 • Psicología Social',
+        partial: 1,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: '¿A cuál de las opciones corresponde esta frase?: "Cada persona desde su estilo personal genera influencias en los entornos de los cuales forma parte y dichos entornos generan influencias sobre los factores personales de esa persona, concluyendo que el comportamiento de estas personas y de los grupos es resultado de la interacción entre lo psicológico y lo social".',
+        options: [
+          'Visión Psicológica',
+          'Psicología Social en las Organizaciones',
+          'Visión Psico-Social',
+          'Objeto de estudio de las Ciencias Sociales',
+          'Visión Transversal',
+          'Enfoque Interpretativo',
+          'Empírico Social',
+          'Positivismo'
+        ],
+        correct: [2],
+        explanation: 'Corresponde exactamente a la definición de Visión Psico-Social: integración de los factores internos-psicológicos y externos-socioculturales en influencia mutua.'
+      },
+      {
+        id: 'u2_2',
+        unit: 'Unidad 2 • Psicología Social',
+        partial: 1,
+        points: 5,
+        type: 'multiple',
+        isNegative: true,
+        question: 'Marque las opciones que NO corresponden a los 4 niveles de análisis de estudio del comportamiento humano (Mirada Transversal):',
+        options: [
+          'Nivel Filosófico',
+          'Nivel Empírico',
+          'Nivel Interpersonal',
+          'Nivel Intergrupal',
+          'Nivel Intrapersonal',
+          'Nivel Interorganizacional',
+          'Nivel Social',
+          'Nivel Ideológico/cultural'
+        ],
+        correct: [0, 1, 3, 5],
+        explanation: '¡Atención! Los 4 niveles de la mirada transversal son: Intrapersonal, Interpersonal, Social e Ideológico/cultural. Por lo tanto, los que NO corresponden son: Nivel Filosófico, Nivel Empírico, Nivel Intergrupal y Nivel Interorganizacional.'
+      },
+      {
+        id: 'u2_3',
+        unit: 'Unidad 2 • Psicología Social',
+        partial: 1,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'El nivel de análisis intrapersonal es aquel que busca comprender las influencias de las relaciones interpersonales de la familia y los grupos cercanos para determinar su impacto sobre el comportamiento humano.',
+        options: ['Verdadero', 'Falso'],
+        correct: [1],
+        explanation: 'FALSO. El nivel INTRAPERSONAL estudia los factores psicológicos y mentales internos del individuo (pensamientos, emociones, valores). Las relaciones cercanas entre personas corresponden al nivel INTERPERSONAL.'
+      },
+      {
+        id: 'u2_4',
+        unit: 'Unidad 2 • Psicología Social',
+        partial: 1,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: '¿Cuál es el CAMPO de estudio de la Psicología Social?',
+        options: [
+          'Los grupos sociales (contextos micro sociales)',
+          'El comportamiento humano',
+          'Las relaciones interpersonales',
+          'La visión ternaria',
+          'La mente humana',
+          'La visión transversal'
+        ],
+        correct: [0],
+        explanation: 'No confundir Objeto con Campo: el objeto general es el comportamiento humano, el objeto específico son las relaciones y vínculos interpersonales, y el CAMPO de estudio son los grupos sociales (contextos micro sociales donde se da la influencia mutua).'
+      },
+      {
+        id: 'u2_5',
+        unit: 'Unidad 2 • Psicología Social',
+        partial: 1,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'El siguiente concepto corresponde a qué etapa histórica: "Trata de comprender el comportamiento a partir del abordaje profundo de los factores psico-emocionales, sociales y culturales, tomando el número como inicio y no como conclusión".',
+        options: [
+          'Enfoque Escuela Crítica',
+          'Período Filosófico Social',
+          'Enfoque Naturalista',
+          'Período Analítico Social',
+          'Teoría Psico-Social',
+          'Período Empírico Social'
+        ],
+        correct: [3],
+        explanation: 'Corresponde al Período Analítico Social (que critica al Empírico Social por quedarse solo en el dato cuantitativo y profundiza en los determinantes psicológicos, sociales y culturales del porqué).'
+      },
+      {
+        id: 'u2_6',
+        unit: 'Unidad 2 • Psicología Social',
+        partial: 1,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'El objeto de estudio de la psicología social es el aparato psíquico y la determinación de las emociones y los pensamientos sobre el comportamiento humano.',
+        options: ['Verdadero', 'Falso'],
+        correct: [1],
+        explanation: 'FALSO. Estudiar exclusivamente el aparato psíquico y las emociones/pensamientos internos corresponde a la Psicología individual (visión psicológica), no a la Psicología Social.'
+      },
+      {
+        id: 'u2_7',
+        unit: 'Unidad 2 • Psicología Social',
+        partial: 1,
+        points: 5,
+        type: 'text',
+        isNegative: false,
+        question: 'Explique con sus propias palabras qué entiende por Lectura Ternaria propuesta por Serge Moscovici (máximo 25-30 palabras):',
+        keywords: ['sujeto individual', 'sujeto social', 'objeto', 'relación', 'interacción', 'vínculo'],
+        modelAnswer: 'Es la mirada propia de la Psicología Social (Moscovici) que analiza la relación triangular entre el Sujeto Individual (mente), el Sujeto Social (los otros/contexto) y el Objeto de estudio.',
+        rubric: 'Tu respuesta debe mencionar los 3 vértices del triángulo de Moscovici: 1) Sujeto individual, 2) Sujeto social (los demás/contexto), y 3) Objeto, y cómo se vinculan entre sí para comprender la realidad.'
+      },
+
+      // ==================== UNIDAD 3: PSICO SOCIAL EN Y DE LAS ORG. ====================
+      {
+        id: 'u3_1',
+        unit: 'Unidad 3 • Psico Social EN y DE',
+        partial: 1,
+        points: 5,
+        type: 'multiple',
+        isNegative: false,
+        question: 'La Psicología Social aborda el ámbito de las organizaciones desde 2 enfoques (marque las 2 respuestas correctas):',
+        options: [
+          'Psicología social por las organizaciones',
+          'Psicología social en las organizaciones',
+          'Psicología social con las organizaciones',
+          'Psicología social para las organizaciones',
+          'Psicología social de las organizaciones',
+          'Psicología social hacia las organizaciones',
+          'Psicología social desde las organizaciones',
+          'Psicología social intraorganizacional'
+        ],
+        correct: [1, 4],
+        explanation: 'Los dos enfoques son: "Psicología Social EN las organizaciones" (mirada interna: individuo-grupo-organización) y "Psicología Social DE las organizaciones" (mirada externa: organización como sistema abierto en relación con su contexto micro y macro social / instituciones).'
+      },
+      {
+        id: 'u3_2',
+        unit: 'Unidad 3 • Psico Social EN y DE',
+        partial: 1,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'La psicología social de las organizaciones es aquella corriente dentro de la psicología social que pone el foco en el mundo interno de las organizaciones y cómo se juega la relación Individuo-grupo-organización.',
+        options: ['Verdadero', 'Falso'],
+        correct: [1],
+        explanation: 'FALSO (pregunta real del 1° parcial). Poner el foco en el mundo interno (individuo-grupo-organización) corresponde a la Psicología Social EN las organizaciones. La psicología social DE las organizaciones tiene mirada externa.'
+      },
+      {
+        id: 'u3_3',
+        unit: 'Unidad 3 • Psico Social EN y DE',
+        partial: 1,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'Las instituciones son marcos normativos y legales que determinan a las organizaciones y les marcan sus límites y sus alcances, como así también sus obligaciones y responsabilidades.',
+        options: ['Verdadero', 'Falso'],
+        correct: [0],
+        explanation: 'VERDADERO. A diferencia de las organizaciones (materiales/observables como una escuela, hospital o empresa), las instituciones son abstracciones: sistemas normativos, jurídicos y mandatos sociales (leyes laborales, código civil, educación, salud) que regulan a las organizaciones.'
+      },
+      {
+        id: 'u3_4',
+        unit: 'Unidad 3 • Psico Social EN y DE',
+        partial: 1,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'Lo Instituyente hace referencia a las normas institucionales ya establecidas que rigen una sociedad y lo Instituido hace referencia a aquellas fuerzas que buscan generar cambios sobre lo que ya está establecido.',
+        options: ['Verdadero', 'Falso'],
+        correct: [1],
+        explanation: 'FALSO (los conceptos están invertidos). Lo INSTITUIDO es lo que ya está establecido, las normas y reglas vigentes; mientras que lo INSTITUYENTE son las fuerzas sociales que cuestionan y buscan transformar lo instituido.'
+      },
+      {
+        id: 'u3_5',
+        unit: 'Unidad 3 • Psico Social EN y DE',
+        partial: 1,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: '¿Quién es considerado el padre de la Psicología Social y principal referente de la rama estadounidense enfocada en el estudio de las organizaciones?',
+        options: [
+          'Serge Moscovici',
+          'Kurt Lewin',
+          'Émile Durkheim',
+          'Enrique Pichon-Rivière'
+        ],
+        correct: [1],
+        explanation: 'Kurt Lewin (en los apuntes escrito también como Karl Lewin) es el padre de la Psicología Social y referente de la etapa moderna estadounidense (1930-1960), enfocada en grupos y organizaciones. Moscovici lideró la psicología social contemporánea europea.'
+      },
+      {
+        id: 'u3_6',
+        unit: 'Unidad 3 • Psico Social EN y DE',
+        partial: 1,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'Para el Licenciado en Gestión de las Organizaciones y RR.HH., ¿qué tipo de visión debe aplicar para comprender cómo es una organización?',
+        options: [
+          'Una visión exclusivamente naturalista y cuantitativa',
+          'Una visión transversal que atraviese las distintas dimensiones (personas, grupos, organización y contexto)',
+          'Una visión puramente individualista centrada en el aparato psíquico',
+          'Una visión filosófica abstracta'
+        ],
+        correct: [1],
+        explanation: 'Según la Unidad 3, la visión del profesional debe ser TRANSVERSAL, integrando la mirada interna (EN) y externa (DE) para comprender cómo personas, grupos, cultura organizacional y contexto se condicionan mutuamente.'
+      },
+
+      // ==================== UNIDAD 4: GRUPOS ====================
+      {
+        id: 'u4_1',
+        unit: 'Unidad 4 • Grupos',
+        partial: 2,
+        points: 5,
+        type: 'multiple',
+        isNegative: false,
+        question: 'Seleccione los componentes que forman parte de la ESTRUCTURA interna de un grupo:',
+        options: [
+          'Roles',
+          'Status',
+          'Normas',
+          'Cohesión',
+          'Liderazgo',
+          'Comunicación',
+          'Disonancia cognitiva',
+          'Socialización anticipada'
+        ],
+        correct: [0, 1, 2, 3, 4, 5],
+        explanation: 'Los 6 componentes claves de la estructura grupal son: Roles, Status (posición jerárquica/organigrama), Normas (explícitas e implícitas), Cohesión, Liderazgo y Comunicación.'
+      },
+      {
+        id: 'u4_2',
+        unit: 'Unidad 4 • Grupos',
+        partial: 2,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'Dentro de los sub-roles grupales, ¿cómo se denomina aquel rol que la persona logra alcanzar efectivamente de acuerdo a sus habilidades y capacidades?',
+        options: [
+          'Rol asignado',
+          'Rol percibido',
+          'Rol deseado',
+          'Rol desempeñado'
+        ],
+        correct: [3],
+        explanation: 'Asignado es el que te piden que hagas; Percibido es el que creés que esperan de vos; Deseado es el que te gusta y motiva hacer; y Desempeñado es el que efectivamente lográs ejecutar según tus habilidades.'
+      },
+      {
+        id: 'u4_3',
+        unit: 'Unidad 4 • Grupos',
+        partial: 2,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: '¿En qué etapa de la evolución de un grupo aparecen luchas de poder, diferencias de intereses, primacía de los objetivos personales sobre los grupales y predominio de las fuerzas negativas?',
+        options: [
+          'Etapa de inicio o formación',
+          'Etapa de conflicto o crisis',
+          'Etapa de organización',
+          'Etapa de realización',
+          'Etapa de meseta'
+        ],
+        correct: [1],
+        explanation: 'En la Etapa de Conflicto o Crisis surgen las diferencias de intereses y luchas de poder; muchos grupos se desintegran aquí y otros logran acordar reglas para pasar a la etapa de Organización.'
+      },
+      {
+        id: 'u4_4',
+        unit: 'Unidad 4 • Grupos',
+        partial: 2,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'El vocablo alemán "Kruppa" hace referencia a una masa redondeada o anudamientos, planteando que las personas adquieren mayor fuerza, tolerancia y resistencia cuando se vinculan entre sí que cuando están solas.',
+        options: ['Verdadero', 'Falso'],
+        correct: [0],
+        explanation: 'VERDADERO. "Kruppa" (alemán) remite a hilos anudados que ganan resistencia (el todo es más que la suma de las partes), mientras que "Groppo" (italiano) remite a la escultura renacentista donde un conjunto puede verse como individuos aislados o como una totalidad.'
+      },
+      {
+        id: 'u4_5',
+        unit: 'Unidad 4 • Grupos',
+        partial: 2,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'Según la clasificación de los grupos, ¿cómo se denominan los grupos técnicos que tienen una misión o proyecto específico que cumplir y, una vez finalizado, se diluyen en el tiempo?',
+        options: [
+          'Grupos sociales',
+          'Grupos operativos',
+          'Grupos primarios',
+          'Grupos de pertenencia'
+        ],
+        correct: [1],
+        explanation: 'Los Grupos Operativos son equipos técnicos reunidos para cumplir una tarea o misión puntual (ej. un proyecto laboral), a diferencia de los Grupos Sociales donde prima el vínculo afectivo.'
+      },
+      {
+        id: 'u4_6',
+        unit: 'Unidad 4 • Grupos',
+        partial: 2,
+        points: 5,
+        type: 'multiple',
+        isNegative: true,
+        question: 'Marque las opciones que NO correspondan a las características necesarias para que un conjunto de personas sea considerado un GRUPO:',
+        options: [
+          'Objetivo compartido por encima de las metas individuales',
+          'Permanencia en el tiempo para consolidarse',
+          'Comunicación clara y fluida',
+          'Ausencia total de normas o estructura interna',
+          'Identidad propia compartida',
+          'Prioridad absoluta de los objetivos individuales sobre los grupales'
+        ],
+        correct: [3, 5],
+        explanation: 'Un grupo requiere estructura organizativa interna y que el objetivo compartido esté por encima de las metas individuales. Por ende, la ausencia de estructura y la prioridad de metas individuales NO corresponden.'
+      },
+
+      // ==================== UNIDAD 5: MOTIVACIÓN ====================
+      {
+        id: 'u5_1',
+        unit: 'Unidad 5 • Motivación',
+        partial: 2,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'Los motivos humanos son innatos y estables a lo largo de toda la vida, por lo que no se aprenden ni desaparecen una vez satisfechos.',
+        options: ['Verdadero', 'Falso'],
+        correct: [1],
+        explanation: 'FALSO (pregunta del 2° parcial). Según los apuntes, los motivos humanos NO son innatos (los aprendemos desde que nacemos), algunos son esporádicos/temporales, activan nuestra energía y, cuando se cumplen, se reduce o desaparece la conducta motivada.'
+      },
+      {
+        id: 'u5_2',
+        unit: 'Unidad 5 • Motivación',
+        partial: 2,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'En el Proceso Motivacional circular, ¿qué componente corresponde al "comportamiento de búsqueda" orientado a alcanzar la meta?',
+        options: [
+          'Elemento impulsor',
+          'Tendencia',
+          'Acto con coherencia direccional',
+          'Relajación'
+        ],
+        correct: [2],
+        explanation: 'En el esquema del proceso motivacional: Necesidad/Deseo = Elemento impulsor; Tensión/Desequilibrio y Sobrecarga de energía = Tendencia; Comportamiento de búsqueda = Acto con coherencia direccional; Necesidad satisfecha = Meta; Reducción de tensión = Relajación.'
+      },
+      {
+        id: 'u5_3',
+        unit: 'Unidad 5 • Motivación',
+        partial: 2,
+        points: 5,
+        type: 'multiple',
+        isNegative: false,
+        question: 'Marque las características propias de las NECESIDADES (a diferencia de los deseos):',
+        options: [
+          'Son indispensables para la subsistencia',
+          'Son esporádicas, aparecen y desaparecen',
+          'Perduran en el tiempo a lo largo de toda la existencia',
+          'Son comunes a todas las personas',
+          'Poseen jerarquías',
+          'Generan placer mayor que la satisfacción'
+        ],
+        correct: [0, 2, 3, 4],
+        explanation: 'Las Necesidades son indispensables, perduran en el tiempo, generan satisfacción, son comunes a todos, poseen jerarquías y provienen del interior. Los Deseos no son indispensables, son esporádicos, generan placer, son individuales y desorganizados.'
+      },
+      {
+        id: 'u5_4',
+        unit: 'Unidad 5 • Motivación',
+        partial: 2,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'Un trabajador quiere postularse a un ascenso que le dará mucho prestigio y mejor sueldo, pero implica mudarse lejos de su familia y trabajar los fines de semana. ¿Qué tipo de conflicto de motivos experimenta?',
+        options: [
+          'Atracción - Atracción',
+          'Rechazo - Rechazo',
+          'Atracción - Rechazo',
+          'Sublimación defensiva'
+        ],
+        correct: [2],
+        explanation: 'Es un conflicto Atracción - Rechazo porque se trata de una misma opción/motivo que contiene simultáneamente un aspecto positivo atractivo (ascenso/sueldo) y un aspecto negativo o costo (mudanza/fines de semana).'
+      },
+      {
+        id: 'u5_5',
+        unit: 'Unidad 5 • Motivación',
+        partial: 2,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'Ante una frustración (necesidad no satisfecha), cuando una persona formula excusas atribuyendo la culpa de su fracaso a otras personas o situaciones externas, ¿qué mecanismo de defensa está utilizando?',
+        options: [
+          'Sublimación',
+          'Negación',
+          'Racionalización',
+          'Identificación'
+        ],
+        correct: [2],
+        explanation: 'Racionalización: formular excusas atribuyendo la razón a otras personas o situaciones. (Negación es negar haber deseado lo no alcanzado; Proyección es atribuir impulsos indignos a otros; Sublimación es canalizarlo en algo socialmente positivo).'
+      },
+      {
+        id: 'u5_6',
+        unit: 'Unidad 5 • Motivación',
+        partial: 2,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'Según la clasificación de Esperabilidad de Motivos Humanos de Klinee, ¿cómo se clasifican los motivos vinculados con la cultura, la moda y el momento histórico (por ejemplo, tener internet de alta velocidad)?',
+        options: [
+          'Totalmente esperables',
+          'Muy esperables',
+          'Relativamente no esperables',
+          'Motivos primarios fisiológicos'
+        ],
+        correct: [2],
+        explanation: 'Klinee clasifica los motivos en: Totalmente esperables (supervivencia básica: comer, dormir), Muy esperables (comunes a la especie pero no vitales, ej. sexuales) y Relativamente no esperables (culturales, históricos, no comunes a todos).'
+      },
+      {
+        id: 'u5_7',
+        unit: 'Unidad 5 • Motivación',
+        partial: 2,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'Cuando tenemos múltiples necesidades y decidimos ir a cenar a la casa de nuestros abuelos para satisfacer en un solo acto el hambre, la necesidad de afecto y el descanso, ¿qué criterio de organización utilizamos?',
+        options: [
+          'Urgencia',
+          'Importancia',
+          'Agrupamiento',
+          'Incentivo extrínseco'
+        ],
+        correct: [2],
+        explanation: 'El Agrupamiento consiste en reunir necesidades o deseos vinculados entre sí para satisfacerlos todos mediante un único comportamiento de búsqueda.'
+      },
+
+      // ==================== UNIDAD 6: ACTITUDES ====================
+      {
+        id: 'u6_1',
+        unit: 'Unidad 6 • Actitudes',
+        partial: 2,
+        points: 5,
+        type: 'multiple',
+        isNegative: false,
+        question: 'Las actitudes están formadas por 3 componentes indispensables. Márquelos:',
+        options: [
+          'Cognitivo (pensamiento)',
+          'Emocional (sentimientos)',
+          'Conductual (patrón/intención de acción)',
+          'Institucional (normas legales)',
+          'Fisiológico (instinto biológico)'
+        ],
+        correct: [0, 1, 2],
+        explanation: 'Toda actitud requiere la integración de 3 componentes: Cognitivo (lo que pienso), Emocional (lo que siento) y Conductual (cómo actúo en consecuencia).'
+      },
+      {
+        id: 'u6_2',
+        unit: 'Unidad 6 • Actitudes',
+        partial: 2,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'Para que la comunicación persuasiva o una experiencia traumática logren modificar una actitud, es indispensable que previamente se genere una Disonancia Cognitiva.',
+        options: ['Verdadero', 'Falso'],
+        correct: [0],
+        explanation: 'VERDADERO. "Sin disonancia cognitiva no hay cambio de actitud". La disonancia es el conflicto o tensión psicológica interna ante pensamientos, emociones o conductas contrapuestas que pone en crisis la actitud inicial.'
+      },
+      {
+        id: 'u6_3',
+        unit: 'Unidad 6 • Actitudes',
+        partial: 2,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'Un trabajador que no utilizaba elementos de seguridad sufrió un accidente laboral y, tras recuperarse, cambió radicalmente su postura convirtiéndose en capacitador de seguridad e higiene. ¿Qué tipo de cambio de actitud ocurrió?',
+        options: [
+          'Cambio por Intensidad',
+          'Cambio por Dirección',
+          'Congruencia negativa',
+          'Estereotipo adaptativo'
+        ],
+        correct: [1],
+        explanation: 'Es un Cambio por DIRECCIÓN porque la actitud se modificó hacia su polo contrario. Si solo hubiera reducido la frecuencia (ej. fumar de 20 cigarrillos a 3 por día), sería un cambio por Intensidad.'
+      },
+      {
+        id: 'u6_4',
+        unit: 'Unidad 6 • Actitudes',
+        partial: 2,
+        points: 5,
+        type: 'multiple',
+        isNegative: false,
+        question: '¿Cuáles son las 4 funciones clave por las que las personas formamos actitudes?',
+        options: [
+          'Función Evaluativa o de conocimiento',
+          'Función Instrumental / expresión de valores',
+          'Función Defensiva del Yo',
+          'Función Ideológica / adaptativa',
+          'Función Económica financiera',
+          'Función Biológica refleja'
+        ],
+        correct: [0, 1, 2, 3],
+        explanation: 'Las 4 funciones de las actitudes son: Evaluativa/conocimiento (dar sentido previo a la realidad), Instrumental (dirigir la energía para actuar), Defensiva del Yo (afirmar la propia identidad/autonomía) e Ideológica/adaptativa (compartir predisposiciones con el grupo social).'
+      },
+      {
+        id: 'u6_5',
+        unit: 'Unidad 6 • Actitudes',
+        partial: 2,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'Dentro de las actitudes especiales, ¿qué concepto se define como el "comportamiento enfocado en separar y dividir personas, generando un trato desigual por motivos prejuiciosos y estereotipados"?',
+        options: [
+          'Estereotipo',
+          'Prejuicio',
+          'Discriminación',
+          'Disonancia cognitiva'
+        ],
+        correct: [2],
+        explanation: 'Estereotipo = creencia/idea generalizada sobre un grupo (cognitivo); Prejuicio = sentimiento/emoción positiva o negativa hacia ese grupo (emocional); Discriminación = conducta efectiva de exclusión o trato desigual (conductual).'
+      },
+      {
+        id: 'u6_6',
+        unit: 'Unidad 6 • Actitudes',
+        partial: 2,
+        points: 5,
+        type: 'text',
+        isNegative: false,
+        question: 'Desarrolle brevemente un ejemplo cotidiano o laboral de "Incongruencia Actitudinal" (donde los componentes cognitivo, emocional y conductual no coinciden):',
+        keywords: ['pienso', 'siento', 'actúo', 'fumar', 'estudiar', 'trabajo', 'contradicción', 'coherencia'],
+        modelAnswer: 'Ejemplo: Pienso que fumar hace muy mal a la salud y me genera tristeza ver gente enferma por el tabaco (cognitivo y emocional), pero sin embargo fumo todos los días (conductual). O pienso que el estudio es clave para mi futuro, pero no estudio ni asisto a clases.',
+        rubric: 'Tu ejemplo debe mostrar explícitamente una contradicción entre lo que la persona PIENSA/SIENTE y lo que finalmente HACE (su conducta), generando conflicto interno.'
+      },
+
+      // ==================== UNIDAD 7: ACTITUD AL TRABAJO Y LABORAL ====================
+      {
+        id: 'u7_1',
+        unit: 'Unidad 7 • Actitud Laboral',
+        partial: 3,
+        points: 5,
+        type: 'multiple',
+        isNegative: false,
+        question: '¿Cuáles son las 3 micro-actitudes que forman parte de la Actitud Laboral?',
+        options: [
+          'Actitud de Implicación',
+          'Actitud hacia la Organización / Cultura',
+          'Actitud de Compromiso',
+          'Actitud Responsable',
+          'Actitud al Área o Equipo',
+          'Actitud Defensiva',
+          'Actitud al Puesto'
+        ],
+        correct: [1, 4, 6],
+        explanation: 'La Actitud Laboral se compone de 3 micro-actitudes: 1) Actitud al Puesto (tareas/responsabilidades), 2) Actitud hacia la Organización/Cultura (valores/políticas), y 3) Actitud al Área o Equipo (compañeros/líderes).'
+      },
+      {
+        id: 'u7_2',
+        unit: 'Unidad 7 • Actitud Laboral',
+        partial: 3,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'La Actitud al Trabajo es aquella predisposición presente que se forma hacia las condiciones organizacionales del lugar donde trabajo y la Actitud Laboral es aquella que formamos desde que nacemos en relación a las influencias del entorno social.',
+        options: ['Verdadero', 'Falso'],
+        correct: [1],
+        explanation: 'FALSO (pregunta real del 3° parcial — conceptos invertidos). La Actitud AL TRABAJO pertenece al pasado (se forma desde que nacemos hasta el primer empleo, es general y estable). La Actitud LABORAL pertenece al presente organizacional (es particular y variable).'
+      },
+      {
+        id: 'u7_3',
+        unit: 'Unidad 7 • Actitud Laboral',
+        partial: 3,
+        points: 5,
+        type: 'multiple',
+        isNegative: true,
+        question: 'Existen 3 tipos de Compromiso con el trabajo. Marque las respuestas INCORRECTAS (que NO corresponden a tipos de compromiso):',
+        options: [
+          'Responsable',
+          'Normativo',
+          'Continuo',
+          'Afectivo',
+          'Satisfactorio',
+          'Colaborativo',
+          'Social',
+          'Grupal'
+        ],
+        correct: [0, 4, 5, 6, 7],
+        explanation: '¡Atención a la consigna negativa ("marque las INCORRECTAS")! Los únicos 3 tipos de compromiso son Afectivo ("la quiere"), Normativo ("le debe") y Continuo ("le conviene"). Todos los demás (Responsable, Satisfactorio, Colaborativo, Social, Grupal) son incorrectos.'
+      },
+      {
+        id: 'u7_4',
+        unit: 'Unidad 7 • Actitud Laboral',
+        partial: 3,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'La Implicación al trabajo representa el grado de compromiso que adquiere una persona trabajadora, buscando dar lo mejor de sí para cumplir con sus responsabilidades laborales.',
+        options: ['Verdadero', 'Falso'],
+        correct: [1],
+        explanation: 'FALSO (pregunta real del 3° parcial). Esa definición corresponde al COMPROMISO ("adueñarse y poner todo de sí"). La IMPLICACIÓN con el trabajo es el grado en que una persona se identifica psicológicamente con el trabajo que realiza y cómo esto influye en su autoestima y autoimagen.'
+      },
+      {
+        id: 'u7_5',
+        unit: 'Unidad 7 • Actitud Laboral',
+        partial: 3,
+        points: 5,
+        type: 'multiple',
+        isNegative: false,
+        question: 'Marque cuáles son los factores que influyen en la Satisfacción Laboral según los apuntes de cátedra:',
+        options: [
+          'Tareas a desempeñar',
+          'Desafíos y posibilidades de desarrollo',
+          'Clima laboral',
+          'Lugar físico de trabajo',
+          'Cultura organizacional',
+          'Estilo de liderazgo',
+          'Salario y beneficios'
+        ],
+        correct: [0, 1, 2, 3, 4, 5, 6],
+        explanation: 'Todos ellos son factores clave que determinan el estado emocional positivo de la Satisfacción Laboral (junto con el vínculo con el equipo y el equilibrio vida personal-laboral).'
+      },
+      {
+        id: 'u7_6',
+        unit: 'Unidad 7 • Actitud Laboral',
+        partial: 3,
+        points: 5,
+        type: 'text',
+        isNegative: false,
+        question: 'Desarrolle un ejemplo concreto donde quede en evidencia un Compromiso Laboral Continuo ("le conviene"): ',
+        keywords: ['costos', 'conviene', 'sueldo', 'salario', 'necesita', 'perder', 'antigüedad', 'otro trabajo', 'inversiones'],
+        modelAnswer: 'Un empleado que no está conforme con el clima de su empresa, pero decide quedarse y cumplir porque lleva 10 años de antigüedad, tiene un buen salario y calcula que renunciar le haría perder su indemnización y estabilidad económica en un mercado laboral difícil.',
+        rubric: 'El compromiso continuo es racional y por interés/necesidad: tu ejemplo debe mostrar que el trabajador evalúa los COSTOS de irse (pérdida de salario, antigüedad, beneficios o falta de mejores ofertas) y se queda porque "le conviene".'
+      },
+
+      // ==================== UNIDAD 8: PROCESO DE SOCIALIZACIÓN ====================
+      {
+        id: 'u8_1',
+        unit: 'Unidad 8 • Proceso de Socialización',
+        partial: 3,
+        points: 5,
+        type: 'multiple',
+        isNegative: false,
+        question: 'La Socialización es un proceso complejo que transcurre por diferentes etapas a lo largo de la vida. Marque las 3 etapas correctas:',
+        options: [
+          'Cultural',
+          'Adulta',
+          'Infantil',
+          'Secundaria',
+          'Re-Socialización',
+          'Natal',
+          'Comunitaria',
+          'Primaria'
+        ],
+        correct: [3, 4, 7],
+        explanation: 'Las 3 etapas del proceso de socialización son: 1) Socialización Primaria, 2) Socialización Secundaria y 3) Re-Socialización.'
+      },
+      {
+        id: 'u8_2',
+        unit: 'Unidad 8 • Proceso de Socialización',
+        partial: 3,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'La Re-Socialización se da cuando pasamos de la Socialización Primaria a la Secundaria, adquiriendo nuevos valores de diferentes instituciones sociales, además de la familia.',
+        options: ['Verdadero', 'Falso'],
+        correct: [1],
+        explanation: 'FALSO (pregunta real del 3° parcial). Pasar de la familia a submundos institucionales (escuela, medios) es la Socialización Secundaria. La Re-Socialización ocurre en la VIDA ADULTA e implica romper esquemas previos para readaptarse a cambios sociales o personales.'
+      },
+      {
+        id: 'u8_3',
+        unit: 'Unidad 8 • Proceso de Socialización',
+        partial: 3,
+        points: 5,
+        type: 'multiple',
+        isNegative: true,
+        question: 'Marque las opciones que NO correspondan. El Proceso de Re-Socialización puede darse de 2 formas:',
+        options: [
+          'Re-Socialización Organizacional',
+          'Re-Socialización Laboral',
+          'Re-Socialización Institucional',
+          'Re-Socialización General',
+          'Re-Socialización al Trabajo',
+          'Re-Socialización Particular'
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: '¡Cuidado con la pregunta negativa ("NO correspondan")! La Re-Socialización se divide únicamente en 2 formas: Re-Socialización GENERAL (cambios históricos/culturales de la sociedad) y Re-Socialización PARTICULAR (cambios personales como mudarse o cambiar de empleo). Las otras 4 opciones NO corresponden.'
+      },
+      {
+        id: 'u8_4',
+        unit: 'Unidad 8 • Proceso de Socialización',
+        partial: 3,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: '¿Qué autores desde la Psicología Social definen la socialización como un "proceso de negociación entre individuo y sociedad en donde acuerdan la interiorización y aprehensión de un sistema de convivencia normativo aceptado"?',
+        options: [
+          'Émile Durkheim',
+          'Berger y Luckmann',
+          'Pichon-Rivière y Ana Quiroga',
+          'Kurt Lewin'
+        ],
+        correct: [1],
+        explanation: 'Berger y Luckmann (Psicología Social) hablan de "negociación" entre individuo y sociedad. Durkheim (Sociología) habla de "forzamiento" que opera la sociedad sobre el individuo; Pichon-Rivière y Ana Quiroga (Psicología) lo definen como un "proceso de aprendizaje" en la estructura psíquica.'
+      },
+      {
+        id: 'u8_5',
+        unit: 'Unidad 8 • Proceso de Socialización',
+        partial: 3,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'En la Socialización Primaria (desde el nacimiento hasta los 3/4 años), ¿cuál es el principal vehículo de socialización y su principal agente socializador?',
+        options: [
+          'Vehículo: Lenguaje / Agente: La escuela y medios de comunicación',
+          'Vehículo: Vínculo afectivo / Agente: La familia (figuras materna y paterna)',
+          'Vehículo: Contratos laborales / Agente: La empresa',
+          'Vehículo: Leyes jurídicas / Agente: El Estado'
+        ],
+        correct: [1],
+        explanation: 'En la Socialización Primaria el vehículo es el Vínculo Afectivo y el agente es la Familia. En la Socialización Secundaria el vehículo pasa a ser el Lenguaje/palabra y los agentes son la escuela y los medios masivos de comunicación.'
+      },
+
+      // ==================== UNIDAD 9: SOCIALIZACIÓN ORGANIZACIONAL ====================
+      {
+        id: 'u9_1',
+        unit: 'Unidad 9 • Socialización Organizacional',
+        partial: 3,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'La Socialización laboral es aquella que transcurre durante los primeros años de vida (1ª y 2ª socialización) y la socialización organizacional es aquella que sucede en la vida adulta dentro de contextos organizacionales.',
+        options: ['Verdadero', 'Falso'],
+        correct: [0],
+        explanation: 'VERDADERO. La Socialización Laboral pertenece al pasado (infancia/adolescencia), es un mecanismo social que forma la Actitud al Trabajo. La Socialización Organizacional ocurre en el presente (vida adulta), es un mecanismo personal de re-socialización que forma la Actitud Laboral.'
+      },
+      {
+        id: 'u9_2',
+        unit: 'Unidad 9 • Socialización Organizacional',
+        partial: 3,
+        points: 5,
+        type: 'multiple',
+        isNegative: false,
+        question: 'Identifique los 4 tipos de Conocimientos generales que deben transmitirse en la Socialización Organizacional (Marque las 4 respuestas correctas):',
+        options: [
+          'Conocimiento Interpersonal',
+          'Conocimiento Organizacional',
+          'Conocimiento del Rol',
+          'Conocimiento Vincular',
+          'Conocimiento Social',
+          'Conocimiento Legal',
+          'Conocimiento Operativo',
+          'Conocimiento Grupal'
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: 'Los 4 conocimientos generales que RR.HH. debe transmitir son: 1) Conocimiento Social (áreas y organigrama), 2) Conocimiento del Rol (funciones/tareas), 3) Conocimiento Interpersonal (modos de relacionarse) y 4) Conocimiento Organizacional (cultura, políticas y valores).'
+      },
+      {
+        id: 'u9_3',
+        unit: 'Unidad 9 • Socialización Organizacional',
+        partial: 3,
+        points: 5,
+        type: 'multiple',
+        isNegative: false,
+        question: '¿Cuáles son los 3 mecanismos que utiliza el área de Recursos Humanos para llevar a cabo la Socialización Organizacional?',
+        options: [
+          'Comunicación',
+          'Poder',
+          'Re-Orientación',
+          'Inducción',
+          'Persuasión',
+          'Mantenimiento (o Mantención)',
+          'Forzamiento',
+          'Convencimiento'
+        ],
+        correct: [2, 3, 5],
+        explanation: 'Los 3 mecanismos secuenciales de RR.HH. son: 1) Inducción (bienvenida en la etapa de encuentro), 2) Mantenimiento / Mantención (refuerzo periódico en la etapa de cambio y adquisición) y 3) Re-Orientación (resocializar ante cambios estructurales o culturales de la empresa).'
+      },
+      {
+        id: 'u9_4',
+        unit: 'Unidad 9 • Socialización Organizacional',
+        partial: 3,
+        points: 5,
+        type: 'tf',
+        isNegative: false,
+        question: 'El Proceso de Socialización Organizacional avanza por etapas, siendo la Socialización Secundaria aquella que se da en la Vida Adulta en donde transitamos por diferentes experiencias laborales.',
+        options: ['Verdadero', 'Falso'],
+        correct: [1],
+        explanation: 'FALSO (pregunta real del 3° parcial). Las 3 etapas de la Socialización Organizacional son: 1) Socialización Anticipada (el pasado/expectativas previas), 2) Encuentro (el presente/etapa de choque o conflicto), y 3) Cambio y Adquisición (el futuro/incorporación de la cultura).'
+      },
+      {
+        id: 'u9_5',
+        unit: 'Unidad 9 • Socialización Organizacional',
+        partial: 3,
+        points: 5,
+        type: 'single',
+        isNegative: false,
+        question: 'Dentro de las 3 etapas de la Socialización Organizacional, ¿cómo se denomina el momento crítico de choque o conflicto entre lo que el trabajador traía imaginado previamente y las normas reales que le propone la empresa?',
+        options: [
+          'Socialización anticipada',
+          'Encuentro',
+          'Cambio y adquisición',
+          'Mantención'
+        ],
+        correct: [1],
+        explanation: 'La etapa de ENCUENTRO es el momento presente de choque/conflicto donde confrontan la socialización anticipada del empleado con la cultura real de la organización.'
+      },
+      {
+        id: 'u9_6',
+        unit: 'Unidad 9 • Socialización Organizacional',
+        partial: 3,
+        points: 5,
+        type: 'text',
+        isNegative: false,
+        question: 'Explique con sus propias palabras qué entiende por Socialización Organizacional:',
+        keywords: ['cultura', 'organización', 'rol', 'normas', 'valores', 'adaptación', 'adulta', 'comportamientos'],
+        modelAnswer: 'Es el proceso de la vida adulta mediante el cual un nuevo trabajador se integra y adapta a una organización particular, incorporando su cultura, valores, normas, comportamientos esperados y las responsabilidades propias de su rol.',
+        rubric: 'Tu definición debe incluir que es un proceso de adaptación/aprendizaje en una organización particular (vida adulta) donde el empleado incorpora la cultura organizacional, normas y funciones de su puesto/rol.'
+      }
+    ];
+
+    // Estado global de la aplicación
+    let currentQuestions = [];
+    let userAnswers = {};
+    let isGraded = false;
+
+    // Variables del temporizador
+    let timerActive = false;
+    let timerInterval = null;
+    let secondsElapsed = 0;
+    const MAX_SECONDS = 45 * 60; // 45 minutos estándar de parcial
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      loadExam('integrador', false);
+    });
+
+    /**
+     * Filtra y prepara las preguntas según el modo elegido
+     */
+    function loadExam(mode, shouldShuffle = false) {
+      let pool = [];
+      const titleEl = document.getElementById('examTitle');
+      const subEl = document.getElementById('examSubtitle');
+
+      if (mode === 'parcial1') {
+        pool = QUESTION_BANK.filter(q => q.partial === 1);
+        titleEl.textContent = '1° Parcial • Psicología Social (Unidades 1 a 3)';
+        subEl.textContent = 'Contenidos: Ciencia y Tipos de Pensamiento (U1), Psicología Social y Mirada Transversal (U2), Psicología Social EN y DE las Organizaciones (U3).';
+      } else if (mode === 'parcial2') {
+        pool = QUESTION_BANK.filter(q => q.partial === 2);
+        titleEl.textContent = '2° Parcial • Psicología Social (Unidades 4 a 6)';
+        subEl.textContent = 'Contenidos: Grupos, Estructura y Dinámica (U4), Motivos Humanos y Frustración (U5), Actitudes y Disonancia Cognitiva (U6).';
+      } else if (mode === 'parcial3') {
+        pool = QUESTION_BANK.filter(q => q.partial === 3);
+        titleEl.textContent = '3° Parcial • Psicología Social (Unidades 7 a 9)';
+        subEl.textContent = 'Contenidos: Actitud al Trabajo y Actitud Laboral (U7), Proceso de Socialización (U8), Socialización Laboral y Organizacional (U9).';
+      } else {
+        // Simulacro Integrador: 20 preguntas balanceadas (7 de U1-3, 7 de U4-6, 6 de U7-9 = 20 preguntas x 5 pts = 100 pts)
+        const p1 = shuffleArray(QUESTION_BANK.filter(q => q.partial === 1)).slice(0, 7);
+        const p2 = shuffleArray(QUESTION_BANK.filter(q => q.partial === 2)).slice(0, 7);
+        const p3 = shuffleArray(QUESTION_BANK.filter(q => q.partial === 3)).slice(0, 6);
+        pool = [...p1, ...p2, ...p3];
+        titleEl.textContent = 'Simulacro Integrador Completo (Unidades 1 a 9)';
+        subEl.textContent = 'Evaluación integradora de 20 preguntas (100 puntos) con selección balanceada de las 9 unidades y preguntas reales de cátedra.';
+      }
+
+      // Aseguramos exactamente 20 preguntas (5 pts c/u = 100 pts)
+      if (pool.length > 20) {
+        pool = pool.slice(0, 20);
+      }
+
+      currentQuestions = shouldShuffle ? shuffleArray([...pool]) : [...pool];
+      userAnswers = {};
+      isGraded = false;
+
+      // Ocultar banner de resultados y mostrar botón enviar
+      document.getElementById('resultsBanner').classList.add('hidden');
+      document.getElementById('submitSection').classList.remove('hidden');
+
+      renderQuestions();
+      updateProgress();
+      resetTimerClock();
+    }
+
+    function changeExamMode() {
+      const mode = document.getElementById('examModeSelect').value;
+      loadExam(mode, false);
+    }
+
+    function shuffleAndReset() {
+      const mode = document.getElementById('examModeSelect').value;
+      loadExam(mode, true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetCurrentExam() {
+      userAnswers = {};
+      isGraded = false;
+      document.getElementById('resultsBanner').classList.add('hidden');
+      document.getElementById('submitSection').classList.remove('hidden');
+      renderQuestions();
+      updateProgress();
+      resetTimerClock();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Renderiza todas las tarjetas de preguntas al estilo Google Forms
+     */
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      currentQuestions.forEach((q, idx) => {
+        const card = document.createElement('article');
+        card.id = `card_${q.id}`;
+        card.className = 'form-card p-5 sm:p-6 space-y-4';
+
+        // Etiqueta superior de unidad y tipo de pregunta
+        let typeBadge = '';
+        if (q.type === 'tf') typeBadge = 'Verdadero / Falso';
+        else if (q.type === 'single') typeBadge = 'Opción única';
+        else if (q.type === 'multiple') typeBadge = 'Selección múltiple (varias)';
+        else if (q.type === 'text') typeBadge = 'Desarrollo breve';
+
+        // Resaltado visual si es pregunta negativa ("NO correspondan" / "INCORRECTAS")
+        const formattedQuestion = q.question.replace(
+          /(NO correspondan|NO corresponden|NO corresponda|INCORRECTAS)/g,
+          '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold underline decoration-rose-400">$1</span>'
+        );
+
+        let optionsHTML = '';
+
+        if (q.type === 'tf' || q.type === 'single') {
+          optionsHTML = `<div class="space-y-2 pt-1">` + q.options.map((opt, optIdx) => `
+            <label
+              id="opt_${q.id}_${optIdx}"
+              class="option-row flex items-center gap-3 p-3 rounded-lg border border-slate-200 cursor-pointer select-none"
+            >
+              <input
+                type="radio"
+                name="q_${q.id}"
+                value="${optIdx}"
+                onchange="handleSingleSelect('${q.id}', ${optIdx})"
+                class="w-4 h-4 text-[#673ab7] border-slate-300 focus:ring-[#673ab7] shrink-0"
+              />
+              <span class="text-sm text-slate-800 leading-snug">${opt}</span>
+              <span id="badge_${q.id}_${optIdx}" class="ml-auto text-xs font-bold"></span>
+            </label>
+          `).join('') + `</div>`;
+        } else if (q.type === 'multiple') {
+          optionsHTML = `<div class="space-y-2 pt-1">` + q.options.map((opt, optIdx) => `
+            <label
+              id="opt_${q.id}_${optIdx}"
+              class="option-row flex items-center gap-3 p-3 rounded-lg border border-slate-200 cursor-pointer select-none"
+            >
+              <input
+                type="checkbox"
+                name="q_${q.id}"
+                value="${optIdx}"
+                onchange="handleMultiSelect('${q.id}', ${optIdx}, this.checked)"
+                class="w-4 h-4 rounded text-[#673ab7] border-slate-300 focus:ring-[#673ab7] shrink-0"
+              />
+              <span class="text-sm text-slate-800 leading-snug">${opt}</span>
+              <span id="badge_${q.id}_${optIdx}" class="ml-auto text-xs font-bold"></span>
+            </label>
+          `).join('') + `</div>`;
+        } else if (q.type === 'text') {
+          optionsHTML = `
+            <div class="pt-1">
+              <textarea
+                id="text_${q.id}"
+                rows="3"
+                oninput="handleTextInput('${q.id}', this.value)"
+                placeholder="Escribí tu respuesta o ejemplo aquí..."
+                class="w-full rounded-lg border border-slate-300 p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#673ab7] focus:border-[#673ab7]"
+              ></textarea>
+              <p class="text-[11px] text-slate-400 mt-1">Al enviar el examen se evaluarán los conceptos clave y se mostrará la respuesta modelo de cátedra.</p>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#673ab7] text-white text-xs font-bold">
+                ${idx + 1}
+              </span>
+              <span class="text-xs font-semibold text-purple-800 bg-purple-50 border border-purple-100 px-2.5 py-0.5 rounded-md">
+                ${q.unit}
+              </span>
+              <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+                ${typeBadge}
+              </span>
+            </div>
+            <span id="scoreBadge_${q.id}" class="text-xs font-semibold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-md">
+              ${q.points} puntos
+            </span>
+          </div>
+
+          <p class="text-[15px] sm:text-base font-semibold text-slate-900 leading-relaxed">
+            ${formattedQuestion} <span class="text-red-600">*</span>
+          </p>
+
+          ${optionsHTML}
+
+          <!-- Contenedor de retroalimentación (oculto hasta corregir) -->
+          <div id="feedback_${q.id}" class="hidden mt-3 p-3.5 rounded-lg text-xs sm:text-sm leading-relaxed border"></div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // Manejadores de respuestas del estudiante
+    function handleSingleSelect(qId, optIdx) {
+      if (isGraded) return;
+      userAnswers[qId] = [optIdx];
+      updateProgress();
+    }
+
+    function handleMultiSelect(qId, optIdx, checked) {
+      if (isGraded) return;
+      if (!userAnswers[qId]) userAnswers[qId] = [];
+      if (checked) {
+        if (!userAnswers[qId].includes(optIdx)) userAnswers[qId].push(optIdx);
+      } else {
+        userAnswers[qId] = userAnswers[qId].filter(i => i !== optIdx);
+      }
+      if (userAnswers[qId].length === 0) delete userAnswers[qId];
+      updateProgress();
+    }
+
+    function handleTextInput(qId, val) {
+      if (isGraded) return;
+      if (val.trim().length > 0) {
+        userAnswers[qId] = val.trim();
+      } else {
+        delete userAnswers[qId];
+      }
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const total = currentQuestions.length;
+      document.getElementById('progressCount').textContent = `${answeredCount} / ${total}`;
+    }
+
+    /**
+     * Verifica si hay preguntas sin responder antes de corregir
+     */
+    function gradeExam() {
+      if (isGraded) return;
+
+      const unanswered = currentQuestions.filter(q => userAnswers[q.id] === undefined);
+      if (unanswered.length > 0) {
+        showModal(
+          'Preguntas sin responder',
+          `Todavía te faltan responder ${unanswered.length} de ${currentQuestions.length} preguntas. ¿Querés enviar y corregir el examen de todas formas?`,
+          () => {
+            closeModal();
+            executeGrading();
+          }
+        );
+        return;
+      }
+
+      executeGrading();
+    }
+
+    /**
+     * Ejecuta la calificación completa y renderiza el feedback por tarjeta
+     */
+    function executeGrading() {
+      isGraded = true;
+      stopTimer();
+
+      let totalEarned = 0;
+      const totalPossible = currentQuestions.reduce((acc, q) => acc + q.points, 0);
+      let countCorrect = 0;
+      let countPartial = 0;
+      let countWrong = 0;
+
+      currentQuestions.forEach(q => {
+        const card = document.getElementById(`card_${q.id}`);
+        const scoreBadge = document.getElementById(`scoreBadge_${q.id}`);
+        const feedbackBox = document.getElementById(`feedback_${q.id}`);
+        let earned = 0;
+
+        // Bloquear inputs
+        card.querySelectorAll('input, textarea').forEach(el => {
+          el.disabled = true;
+        });
+        card.querySelectorAll('.option-row').forEach(row => row.classList.add('locked', 'cursor-default'));
+
+        if (q.type === 'tf' || q.type === 'single') {
+          const selected = userAnswers[q.id] ? userAnswers[q.id][0] : null;
+          const correctIdx = q.correct[0];
+
+          q.options.forEach((_, optIdx) => {
+            const row = document.getElementById(`opt_${q.id}_${optIdx}`);
+            const badge = document.getElementById(`badge_${q.id}_${optIdx}`);
+
+            if (optIdx === correctIdx) {
+              row.classList.remove('border-slate-200');
+              row.classList.add('bg-emerald-50', 'border-emerald-400', 'font-medium');
+              badge.textContent = '✓ Correcta';
+              badge.classList.add('text-emerald-700');
+            } else if (optIdx === selected && selected !== correctIdx) {
+              row.classList.remove('border-slate-200');
+              row.classList.add('bg-rose-50', 'border-rose-400');
+              badge.textContent = '✕ Tu elección';
+              badge.classList.add('text-rose-700');
+            }
+          });
+
+          if (selected === correctIdx) {
+            earned = q.points;
+            countCorrect++;
+          } else {
+            countWrong++;
+          }
+
+        } else if (q.type === 'multiple') {
+          const selectedArr = userAnswers[q.id] || [];
+          const correctArr = q.correct;
+
+          let hits = 0;
+          let falsePositives = 0;
+
+          q.options.forEach((_, optIdx) => {
+            const row = document.getElementById(`opt_${q.id}_${optIdx}`);
+            const badge = document.getElementById(`badge_${q.id}_${optIdx}`);
+            const isCorrectOpt = correctArr.includes(optIdx);
+            const isSelectedOpt = selectedArr.includes(optIdx);
+
+            if (isCorrectOpt && isSelectedOpt) {
+              hits++;
+              row.classList.remove('border-slate-200');
+              row.classList.add('bg-emerald-50', 'border-emerald-400', 'font-medium');
+              badge.textContent = '✓ Correcta';
+              badge.classList.add('text-emerald-700');
+            } else if (isCorrectOpt && !isSelectedOpt) {
+              row.classList.remove('border-slate-200');
+              row.classList.add('bg-amber-50', 'border-amber-400');
+              badge.textContent = '● Faltó marcar';
+              badge.classList.add('text-amber-700');
+            } else if (!isCorrectOpt && isSelectedOpt) {
+              falsePositives++;
+              row.classList.remove('border-slate-200');
+              row.classList.add('bg-rose-50', 'border-rose-400');
+              badge.textContent = '✕ Incorrecta';
+              badge.classList.add('text-rose-700');
+            }
+          });
+
+          if (hits === correctArr.length && falsePositives === 0) {
+            earned = q.points;
+            countCorrect++;
+          } else if (hits > 0) {
+            // Puntaje proporcional penalizando opciones erróneas marcadas
+            const rawRatio = Math.max(0, (hits - falsePositives * 0.5) / correctArr.length);
+            earned = Math.round(rawRatio * q.points * 10) / 10;
+            if (earned > 0) {
+              countPartial++;
+            } else {
+              countWrong++;
+            }
+          } else {
+            countWrong++;
+          }
+
+        } else if (q.type === 'text') {
+          const textVal = (userAnswers[q.id] || '').toLowerCase();
+          if (!textVal) {
+            earned = 0;
+            countWrong++;
+          } else {
+            // Evaluación heurística por palabras clave de cátedra
+            const matchedKeywords = q.keywords.filter(kw => textVal.includes(kw.toLowerCase()));
+            if (matchedKeywords.length >= 2 && textVal.length >= 25) {
+              earned = q.points;
+              countCorrect++;
+            } else if (matchedKeywords.length >= 1 || textVal.length >= 20) {
+              earned = 2.5;
+              countPartial++;
+            } else {
+              earned = 0;
+              countWrong++;
+            }
+          }
+        }
+
+        totalEarned += earned;
+
+        // Estilizar badge de puntaje y caja de retroalimentación de cada tarjeta
+        feedbackBox.classList.remove('hidden');
+
+        if (earned === q.points) {
+          scoreBadge.textContent = `${earned} / ${q.points} pts`;
+          scoreBadge.className = 'text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-md';
+          card.classList.add('border-l-4', 'border-l-emerald-500');
+          feedbackBox.className = 'mt-3 p-3.5 rounded-lg text-xs sm:text-sm leading-relaxed border bg-emerald-50/70 border-emerald-200 text-emerald-950';
+        } else if (earned > 0) {
+          scoreBadge.textContent = `${earned} / ${q.points} pts`;
+          scoreBadge.className = 'text-xs font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-md';
+          card.classList.add('border-l-4', 'border-l-amber-500');
+          feedbackBox.className = 'mt-3 p-3.5 rounded-lg text-xs sm:text-sm leading-relaxed border bg-amber-50/70 border-amber-200 text-amber-950';
+        } else {
+          scoreBadge.textContent = `0 / ${q.points} pts`;
+          scoreBadge.className = 'text-xs font-bold text-rose-800 bg-rose-100 border border-rose-300 px-2.5 py-1 rounded-md';
+          card.classList.add('border-l-4', 'border-l-rose-500');
+          feedbackBox.className = 'mt-3 p-3.5 rounded-lg text-xs sm:text-sm leading-relaxed border bg-rose-50/70 border-rose-200 text-rose-950';
+        }
+
+        if (q.type === 'text') {
+          feedbackBox.innerHTML = `
+            <div class="font-bold mb-1">Respuesta Modelo de Cátedra:</div>
+            <p class="mb-2 text-slate-800 bg-white/80 p-2.5 rounded border border-slate-200/80">${q.modelAnswer}</p>
+            <div class="text-xs text-slate-700"><strong>Criterio de autocorrección:</strong> ${q.rubric}</div>
+          `;
+        } else {
+          feedbackBox.innerHTML = `
+            <div class="font-bold mb-1">Fundamentación según apuntes:</div>
+            <p>${q.explanation}</p>
+          `;
+        }
+      });
+
+      // Actualizar Banner de Resultados
+      totalEarned = Math.round(totalEarned * 10) / 10;
+      const percent = Math.round((totalEarned / totalPossible) * 100);
+
+      document.getElementById('resultModeLabel').textContent = document.getElementById('examTitle').textContent;
+      document.getElementById('finalScoreText').textContent = `${totalEarned} / ${totalPossible}`;
+      document.getElementById('finalPercentText').textContent = `${percent}%`;
+      document.getElementById('statCorrect').textContent = countCorrect;
+      document.getElementById('statPartial').textContent = countPartial;
+      document.getElementById('statWrong').textContent = countWrong;
+      document.getElementById('statTime').textContent = secondsElapsed > 0 ? formatTime(secondsElapsed) : 'Sin límite';
+
+      const gradeStatus = document.getElementById('gradeStatusBadge');
+      if (percent >= 80) {
+        gradeStatus.className = 'p-3.5 rounded-lg border text-sm font-medium bg-emerald-50 border-emerald-300 text-emerald-900';
+        gradeStatus.innerHTML = '<strong>¡Excelente desempeño (Nivel Promoción)!</strong> Dominás con precisión los conceptos teóricos y evitaste las trampas habituales de cátedra.';
+      } else if (percent >= 60) {
+        gradeStatus.className = 'p-3.5 rounded-lg border text-sm font-medium bg-indigo-50 border-indigo-300 text-indigo-900';
+        gradeStatus.innerHTML = '<strong>¡Aprobado (Nivel Regularidad)!</strong> Tenés una buena base. Revisá las preguntas marcadas en rojo o amarillo para afinar definiciones clave.';
+      } else {
+        gradeStatus.className = 'p-3.5 rounded-lg border text-sm font-medium bg-rose-50 border-rose-300 text-rose-900';
+        gradeStatus.innerHTML = '<strong>Necesitás repasar antes del parcial.</strong> Prestá especial atención a las consignas negativas ("NO correspondan") y a la diferenciación entre conceptos pares (ej. Actitud al trabajo vs. Actitud laboral, EN vs. DE).';
+      }
+
+      document.getElementById('resultsBanner').classList.remove('hidden');
+      document.getElementById('submitSection').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== TEMPORIZADOR DE PRÁCTICA ====================
+    function toggleTimer() {
+      if (isGraded) return;
+      if (timerActive) {
+        stopTimer();
+        document.getElementById('timerDisplay').textContent = `Pausado (${formatTime(MAX_SECONDS - secondsElapsed)})`;
+      } else {
+        timerActive = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          secondsElapsed++;
+          if (secondsElapsed >= MAX_SECONDS) {
+            stopTimer();
+            executeGrading();
+            return;
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+    }
+
+    function stopTimer() {
+      timerActive = false;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function resetTimerClock() {
+      stopTimer();
+      secondsElapsed = 0;
+      document.getElementById('timerDisplay').textContent = 'Cronómetro: OFF';
+    }
+
+    function updateTimerUI() {
+      const remaining = Math.max(0, MAX_SECONDS - secondsElapsed);
+      document.getElementById('timerDisplay').textContent = `Tiempo: ${formatTime(remaining)}`;
+    }
+
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60).toString().padStart(2, '0');
+      const s = (secs % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // ==================== MODAL PERSONALIZADO ====================
+    function showModal(title, message, onConfirm) {
+      const modal = document.getElementById('customModal');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      const confirmBtn = document.getElementById('modalConfirmBtn');
+      confirmBtn.onclick = onConfirm;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('customModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  </script>
+</body>
+</html>
